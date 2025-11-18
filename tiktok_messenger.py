@@ -59,11 +59,17 @@ class TikTokMessenger:
             options.add_argument('--disable-dev-shm-usage')
             options.add_argument('--disable-gpu')
             options.add_argument('--disable-setuid-sandbox')
+            options.add_argument('--remote-debugging-port=9222')
+            options.add_argument('--disable-software-rasterizer')
+            options.add_argument('--disable-extensions')
 
         # Additional stability options
         options.add_argument('--window-size=1920,1080')
         options.add_argument('--disable-notifications')
         options.add_argument('--disable-popup-blocking')
+        options.add_argument('--disable-background-timer-throttling')
+        options.add_argument('--disable-backgrounding-occluded-windows')
+        options.add_argument('--disable-renderer-backgrounding')
 
         # Note: undetected_chromedriver handles anti-detection automatically
         # No need for excludeSwitches or other experimental options
@@ -73,7 +79,8 @@ class TikTokMessenger:
             self.driver = uc.Chrome(
                 options=options,
                 version_main=None,  # Auto-detect Chrome version
-                use_subprocess=False
+                use_subprocess=True,  # Changed to True for better CI compatibility
+                headless=self.headless  # Explicitly set headless mode
             )
             logger.info("Chrome driver initialized successfully")
             return self.driver
