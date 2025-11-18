@@ -59,6 +59,7 @@ jobs:
           TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
           RECIPIENT_USERNAME: ${{ secrets.RECIPIENT_USERNAME }}
           DEFAULT_MESSAGE: ${{ secrets.DEFAULT_MESSAGE }}
+          PROXY_SERVER: ${{ secrets.PROXY_SERVER }}
         run: |
           # Use custom inputs if provided, otherwise use defaults from secrets
           MESSAGE="${{ github.event.inputs.message }}"
@@ -73,7 +74,15 @@ jobs:
           fi
 
           echo "Sending message to: $RECIPIENT"
-          python tiktok_messenger.py --headless --message "$MESSAGE" --recipient "$RECIPIENT"
+
+          # Add proxy if configured
+          if [ -n "$PROXY_SERVER" ]; then
+            echo "Using proxy server"
+            python tiktok_messenger.py --headless --message "$MESSAGE" --recipient "$RECIPIENT" --proxy "$PROXY_SERVER"
+          else
+            echo "No proxy configured"
+            python tiktok_messenger.py --headless --message "$MESSAGE" --recipient "$RECIPIENT"
+          fi
 
       # Step 7: Upload screenshots on failure (for debugging)
       - name: Upload error screenshots

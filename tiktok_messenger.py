@@ -40,9 +40,10 @@ logger = logging.getLogger(__name__)
 class TikTokMessenger:
     """Automated TikTok messaging bot"""
 
-    def __init__(self, headless: bool = False):
+    def __init__(self, headless: bool = False, proxy: str = None):
         """Initialize the messenger with browser options"""
         self.headless = headless
+        self.proxy = proxy
         self.driver = None
 
     def setup_driver(self) -> uc.Chrome:
@@ -70,6 +71,11 @@ class TikTokMessenger:
         options.add_argument('--disable-background-timer-throttling')
         options.add_argument('--disable-backgrounding-occluded-windows')
         options.add_argument('--disable-renderer-backgrounding')
+
+        # Proxy configuration
+        if self.proxy:
+            logger.info(f"Using proxy: {self.proxy.split('@')[0] if '@' in self.proxy else self.proxy.split(':')[0]}")
+            options.add_argument(f'--proxy-server={self.proxy}')
 
         # Note: undetected_chromedriver handles anti-detection automatically
         # No need for excludeSwitches or other experimental options
@@ -346,7 +352,7 @@ class TikTokMessenger:
         except Exception as e:
             logger.error(f"Failed to take screenshot: {e}")
 
-    def run(self, recipient: str, message: str, cookies: List[Dict], dry_run: bool = False) -> bool:
+    def run(self, recipient: str, message: str, cookies: List[Dict], dry_run: bool = False, proxy: str = None) -> bool:
         """Main execution flow"""
         try:
             # Setup driver
@@ -433,6 +439,14 @@ def main():
         help='Path to cookies JSON file (default: cookies.json)'
     )
 
+    # Proxy configuration
+    parser.add_argument(
+        '--proxy',
+        type=str,
+        default=os.getenv('PROXY_SERVER'),
+        help='Proxy server (format: http://user:pass@host:port or http://host:port)'
+    )
+
     args = parser.parse_args()
 
     # Load cookies
@@ -466,7 +480,7 @@ def main():
     else:
         logger.info(f"Starting TikTok automation: sending '{args.message}' to @{args.recipient}")
 
-    bot = TikTokMessenger(headless=args.headless)
+    bot = TikTokMessenger(headless=args.headless, proxy=args.proxy)
     success = bot.run(
         recipient=args.recipient,
         message=args.message,
