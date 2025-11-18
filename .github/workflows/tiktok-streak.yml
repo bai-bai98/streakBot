@@ -1,0 +1,96 @@
+name: TikTok Streak Automation
+
+on:
+  # Scheduled execution - runs daily at 9:00 AM UTC (adjust to your timezone)
+  # Note: GitHub Actions scheduling can be delayed by 3-60+ minutes during high load
+  schedule:
+    - cron: '0 9 * * *'  # Daily at 9:00 AM UTC
+
+  # Manual trigger with optional custom inputs
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Custom message to send (leave empty for default 🔥)'
+        required: false
+        type: string
+      recipient:
+        description: 'Recipient username (leave empty for default)'
+        required: false
+        type: string
+
+jobs:
+  send-tiktok-message:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      # Step 3: Install Python dependencies
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Step 4: Set up Chrome and ChromeDriver
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+
+      # Step 5: Verify Chrome installation
+      - name: Verify Chrome setup
+        run: |
+          google-chrome --version
+          chromedriver --version
+
+      # Step 6: Run the TikTok automation script
+      - name: Send TikTok message
+        env:
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          RECIPIENT_USERNAME: ${{ secrets.RECIPIENT_USERNAME }}
+          DEFAULT_MESSAGE: ${{ secrets.DEFAULT_MESSAGE }}
+        run: |
+          # Use custom inputs if provided, otherwise use defaults from secrets
+          MESSAGE="${{ github.event.inputs.message }}"
+          RECIPIENT="${{ github.event.inputs.recipient }}"
+
+          if [ -z "$MESSAGE" ]; then
+            MESSAGE="${DEFAULT_MESSAGE:-🔥}"
+          fi
+
+          if [ -z "$RECIPIENT" ]; then
+            RECIPIENT="${RECIPIENT_USERNAME:-clara}"
+          fi
+
+          echo "Sending message to: $RECIPIENT"
+          python tiktok_messenger.py --headless --message "$MESSAGE" --recipient "$RECIPIENT"
+
+      # Step 7: Upload screenshots on failure (for debugging)
+      - name: Upload error screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: error-screenshots-${{ github.run_number }}
+          path: |
+            error_*.png
+            *.png
+          retention-days: 7
+
+      # Step 8: Upload logs on failure
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-logs-${{ github.run_number }}
+          path: tiktok_automation.log
+          retention-days: 7

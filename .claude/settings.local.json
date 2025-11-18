@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(py extract_cookies.py)",
+      "Bash(py -m pip install:*)",
+      "Bash(py extract_cookies_simple.py:*)",
+      "Bash(dir:*)",
+      "Bash(py tiktok_messenger.py:*)",
+      "Bash(findstr:*)",
+      "Bash(nul)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
