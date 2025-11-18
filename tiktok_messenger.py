@@ -268,11 +268,60 @@ class TikTokMessenger:
                 self.human_delay(5, 5)
                 return True
             else:
-                # Send message (try Enter key first)
-                message_input.send_keys(Keys.RETURN)
+                # Send message - try multiple methods
+                sent = False
+
+                # Method 1: Look for send button and click it
+                try:
+                    send_button_selectors = [
+                        "//button[contains(@aria-label, 'Send')]",
+                        "//button[contains(@type, 'submit')]",
+                        "//button[contains(@class, 'send')]",
+                        "//*[contains(@data-e2e, 'send-button')]",
+                        "//button[.//svg]",  # Button with SVG icon
+                    ]
+
+                    for selector in send_button_selectors:
+                        try:
+                            send_btn = self.driver.find_element(By.XPATH, selector)
+                            send_btn.click()
+                            logger.info("Clicked send button")
+                            sent = True
+                            break
+                        except:
+                            continue
+                except Exception as e:
+                    logger.debug(f"Could not find send button: {e}")
+
+                # Method 2: If no button found, try Enter key
+                if not sent:
+                    try:
+                        message_input.send_keys(Keys.RETURN)
+                        logger.info("Sent message with Enter key")
+                        sent = True
+                    except Exception as e:
+                        logger.error(f"Failed to send with Enter key: {e}")
+
+                # Method 3: Try Enter via JavaScript
+                if not sent:
+                    try:
+                        self.driver.execute_script(
+                            "arguments[0].dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true}));",
+                            message_input
+                        )
+                        logger.info("Sent message with JavaScript Enter")
+                        sent = True
+                    except Exception as e:
+                        logger.error(f"Failed to send with JS Enter: {e}")
+
                 self.human_delay(2, 3)
-                logger.info("Message sent successfully")
-                return True
+
+                if sent:
+                    logger.info("Message sent successfully")
+                    return True
+                else:
+                    logger.error("Failed to send message with any method")
+                    return False
 
         except Exception as e:
             logger.error(f"Error sending message: {e}")
