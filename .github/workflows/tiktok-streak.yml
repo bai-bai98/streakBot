@@ -1,10 +1,9 @@
-name: TikTok Streak Automation
+name: TikTok Streak Automation (DISABLED - Using Task Scheduler)
 
 on:
-  # Scheduled execution - runs daily at 9:00 AM UTC (adjust to your timezone)
-  # Note: GitHub Actions scheduling can be delayed by 3-60+ minutes during high load
-  schedule:
-    - cron: '0 9 * * *'  # Daily at 9:00 AM UTC
+  # Scheduled execution - DISABLED (using Windows Task Scheduler instead)
+  # schedule:
+  #   - cron: '0 9 * * *'
 
   # Manual trigger with optional custom inputs
   workflow_dispatch:
